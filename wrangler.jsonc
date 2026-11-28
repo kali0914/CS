@@ -8,40 +8,30 @@
     "directory": "./app/dist",
     "binding": "APP_ASSETS",
     "not_found_handling": "single-page-application",
-    // The worker must see EVERY request so an unmatched asset-looking path can
-    // 404 honestly instead of getting the SPA shell with a 200. Real files in
-    // ./app/dist are still served by the assets binding (the worker delegates).
     "run_worker_first": true
   },
   "vars": {
     "ENVIRONMENT": "local",
     "ALLOW_DEV_UPLOADS": "true"
   },
-  // 【修改点 1：注释掉这里的 r2_buckets】
+  // 注释掉 R2
   // "r2_buckets": [
+  //   { "binding": "ASSETS", "bucket_name": "vibe-cdn-assets" },
+  //   { "binding": "UPLOADS", "bucket_name": "vibe-cdn-uploads" }
+  // ],
+  // 注释掉本地 KV
+  // "kv_namespaces": [
+  //   { "binding": "SAVES", "id": "c9d9aaa0044e43ea94e833190bda7e4a" }
+  // ],
+  // 注释掉本地 D1
+  // "d1_databases": [
   //   {
-  //     "binding": "ASSETS",
-  //     "bucket_name": "vibe-cdn-assets"
-  //   },
-  //   {
-  //     "binding": "UPLOADS",
-  //     "bucket_name": "vibe-cdn-uploads"
+  //     "binding": "DB",
+  //     "database_name": "vibe-cdn-db",
+  //     "database_id": "ddbfc928-8773-487e-9902-b878f70bd1d8",
+  //     "migrations_dir": "migrations"
   //   }
   // ],
-  "kv_namespaces": [
-    {
-      "binding": "SAVES",
-      "id": "56167bf76c4446d8ac96248404ff4ae6"
-    }
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "vibe-cdn-db",
-      "database_id": "ddbfc928-8773-487e-9902-b878f70bd1d8",
-      "migrations_dir": "migrations"
-    }
-  ],
   "durable_objects": {
     "bindings": [
       {
@@ -62,33 +52,35 @@
   "env": {
     "production": {
       "name": "vibe-cdn",
-      // 注意：这里的 account_id 最好改成你自己的，不然可能会推送到原作者账户。如果你已经在 CF 后台绑定了 Git，这里可以保持不变。
-      "account_id": "bfcb6ac5b3ceaf42a09607f6f7925823",
-      "workers_dev": false,
+      // 注释掉 account_id，让 Cloudflare 自动识别你当前授权的账户
+      // "account_id": "bfcb6ac5b3ceaf42a09607f6f7925823",
+      "workers_dev": true, // 开启 workers.dev 默认域名，方便直接访问
       "vars": {
         "ENVIRONMENT": "production",
         "ALLOW_DEV_UPLOADS": "false"
       },
-      // 注意：如果要绑定你自己的域名，修改这里的 pattern；如果没有域名，可以注释掉整个 routes 模块
-      "routes": [
-        { "pattern": "vibe-cdn.coey.dev", "custom_domain": true }
-      ],
-      // 【修改点 2：注释掉这里 env.production 下的 r2_buckets】
+      // 注释掉原作者的域名绑定
+      // "routes": [
+      //   { "pattern": "vibe-cdn.coey.dev", "custom_domain": true }
+      // ],
+      // 注释掉生产环境 R2
       // "r2_buckets": [
       //   { "binding": "ASSETS", "bucket_name": "vibe-cdn-assets" },
       //   { "binding": "UPLOADS", "bucket_name": "vibe-cdn-uploads" }
       // ],
-      "kv_namespaces": [
-        { "binding": "SAVES", "id": "56167bf76c4446d8ac96248404ff4ae6" }
-      ],
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "vibe-cdn-db",
-          "database_id": "ddbfc928-8773-487e-9902-b878f70bd1d8",
-          "migrations_dir": "migrations"
-        }
-      ],
+      // 注释掉生产环境 KV
+      // "kv_namespaces": [
+      //   { "binding": "SAVES", "id": "c9d9aaa0044e43ea94e833190bda7e4a" }
+      // ],
+      // 注释掉生产环境 D1
+      // "d1_databases": [
+      //   {
+      //     "binding": "DB",
+      //     "database_name": "vibe-cdn-db",
+      //     "database_id": "ddbfc928-8773-487e-9902-b878f70bd1d8",
+      //     "migrations_dir": "migrations"
+      //   }
+      // ],
       "durable_objects": {
         "bindings": [
           { "name": "LOBBY", "class_name": "LobbyDO" }
