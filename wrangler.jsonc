@@ -17,16 +17,17 @@
     "ENVIRONMENT": "local",
     "ALLOW_DEV_UPLOADS": "true"
   },
-  "r2_buckets": [
-    {
-      "binding": "ASSETS",
-      "bucket_name": "vibe-cdn-assets"
-    },
-    {
-      "binding": "UPLOADS",
-      "bucket_name": "vibe-cdn-uploads"
-    }
-  ],
+  // 【修改点 1：注释掉这里的 r2_buckets】
+  // "r2_buckets": [
+  //   {
+  //     "binding": "ASSETS",
+  //     "bucket_name": "vibe-cdn-assets"
+  //   },
+  //   {
+  //     "binding": "UPLOADS",
+  //     "bucket_name": "vibe-cdn-uploads"
+  //   }
+  // ],
   "kv_namespaces": [
     {
       "binding": "SAVES",
@@ -61,19 +62,22 @@
   "env": {
     "production": {
       "name": "vibe-cdn",
+      // 注意：这里的 account_id 最好改成你自己的，不然可能会推送到原作者账户。如果你已经在 CF 后台绑定了 Git，这里可以保持不变。
       "account_id": "bfcb6ac5b3ceaf42a09607f6f7925823",
       "workers_dev": false,
       "vars": {
         "ENVIRONMENT": "production",
         "ALLOW_DEV_UPLOADS": "false"
       },
+      // 注意：如果要绑定你自己的域名，修改这里的 pattern；如果没有域名，可以注释掉整个 routes 模块
       "routes": [
         { "pattern": "vibe-cdn.coey.dev", "custom_domain": true }
       ],
-      "r2_buckets": [
-        { "binding": "ASSETS", "bucket_name": "vibe-cdn-assets" },
-        { "binding": "UPLOADS", "bucket_name": "vibe-cdn-uploads" }
-      ],
+      // 【修改点 2：注释掉这里 env.production 下的 r2_buckets】
+      // "r2_buckets": [
+      //   { "binding": "ASSETS", "bucket_name": "vibe-cdn-assets" },
+      //   { "binding": "UPLOADS", "bucket_name": "vibe-cdn-uploads" }
+      // ],
       "kv_namespaces": [
         { "binding": "SAVES", "id": "56167bf76c4446d8ac96248404ff4ae6" }
       ],
@@ -97,9 +101,6 @@
         "directory": "./app/dist",
         "binding": "APP_ASSETS",
         "not_found_handling": "single-page-application",
-        // The worker must see EVERY request so an unmatched asset-looking path can
-        // 404 honestly instead of getting the SPA shell with a 200. Real files in
-        // ./app/dist are still served by the assets binding (the worker delegates).
         "run_worker_first": true
       },
       "observability": { "enabled": true }
